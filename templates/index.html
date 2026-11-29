@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFind | College Lost & Found Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -23,13 +23,13 @@
                 </div>
             </div>
             <div class="nav-actions">
-                <button type="button" id="toggleAdminBtn" class="btn btn-outline">
+                <button type="button" id="toggleAdminBtn" onclick="handleAdminToggle()" class="btn btn-outline">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
                     <span id="adminBtnLabel">Admin Mode: OFF</span>
                 </button>
-                <button type="button" id="openReportBtn" class="btn btn-primary">
+                <button type="button" id="openReportBtn" onclick="openReportModal()" class="btn btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="12" y1="8" x2="12" y2="16"></line>
@@ -54,7 +54,7 @@
                 <h2>Lost something on campus? Let’s get it back to you.</h2>
                 <p>Report misplaced electronics, ID cards, books, or accessories across classrooms, labs, and canteens—and verify ownership securely.</p>
                 <div class="hero-cta">
-                    <button type="button" id="heroReportBtn" class="btn btn-white">
+                    <button type="button" id="heroReportBtn" onclick="openReportModal()" class="btn btn-white">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
@@ -161,10 +161,10 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="searchInput" placeholder="Search by item name, location (e.g., Library, Canteen)...">
+                <input type="text" id="searchInput" oninput="renderItems()" placeholder="Search by item name, location (e.g., Library, Canteen)...">
             </div>
-            <select id="categoryFilter">
-                <option value="All">All Categories</option>
+            <select id="categoryFilter" onchange="renderItems()">
+                <option value="All" selected>All Categories</option>
                 <option value="Electronics">Electronics</option>
                 <option value="ID Cards & Documents">ID Cards & Documents</option>
                 <option value="Books & Notes">Books & Notes</option>
@@ -173,10 +173,10 @@
                 <option value="Other">Other</option>
             </select>
             <div class="tab-group" id="typeTabs">
-                <button type="button" class="tab active" data-type="All">All</button>
-                <button type="button" class="tab" data-type="Lost">Lost</button>
-                <button type="button" class="tab" data-type="Found">Found</button>
-                <button type="button" class="tab" data-type="Claimed">Claimed</button>
+                <button type="button" class="tab active" onclick="setTypeFilter('All', this)">All</button>
+                <button type="button" class="tab" onclick="setTypeFilter('Lost', this)">Lost</button>
+                <button type="button" class="tab" onclick="setTypeFilter('Found', this)">Found</button>
+                <button type="button" class="tab" onclick="setTypeFilter('Claimed', this)">Claimed</button>
             </div>
         </section>
 
@@ -201,7 +201,7 @@
     <div id="toast" class="toast hidden"></div>
 
     <!-- Modal 1: Report Lost / Found Item -->
-    <div id="reportModal" class="modal hidden">
+    <div id="reportModal" class="modal hidden" onclick="if(event.target===this) closeModal('reportModal')">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="modal-title-group">
@@ -215,9 +215,9 @@
                     </div>
                     <h2>Report Lost or Found Item</h2>
                 </div>
-                <button type="button" class="close-btn" data-close="reportModal">&times;</button>
+                <button type="button" class="close-btn" onclick="closeModal('reportModal')">&times;</button>
             </div>
-            <form id="reportForm" enctype="multipart/form-data">
+            <form id="reportForm" onsubmit="submitReportForm(event)" enctype="multipart/form-data">
                 <div class="form-row">
                     <div class="form-group">
                         <label>Report Type *</label>
@@ -251,7 +251,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date *</label>
-                        <input type="date" name="date" required>
+                        <input type="date" name="date" id="reportDateInput" required>
                     </div>
                 </div>
 
@@ -277,15 +277,15 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" data-close="reportModal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('reportModal')">Cancel</button>
+                    <button type="submit" id="reportSubmitBtn" class="btn btn-primary">Submit Report</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Modal 2: Claim Item Verification -->
-    <div id="claimModal" class="modal hidden">
+    <div id="claimModal" class="modal hidden" onclick="if(event.target===this) closeModal('claimModal')">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="modal-title-group">
@@ -297,10 +297,10 @@
                     </div>
                     <h2>Verify Ownership & Claim</h2>
                 </div>
-                <button type="button" class="close-btn" data-close="claimModal">&times;</button>
+                <button type="button" class="close-btn" onclick="closeModal('claimModal')">&times;</button>
             </div>
             <p class="modal-subtitle" id="claimItemTitle"></p>
-            <form id="claimForm">
+            <form id="claimForm" onsubmit="submitClaimForm(event)">
                 <input type="hidden" id="claimItemId">
                 <div class="form-row">
                     <div class="form-group">
@@ -321,15 +321,15 @@
                     <textarea id="claimProof" rows="3" placeholder="Describe unique marks, lockscreen wallpaper, contents inside, or serial number..." required></textarea>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" data-close="claimModal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Submit Claim</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('claimModal')">Cancel</button>
+                    <button type="submit" id="claimSubmitBtn" class="btn btn-primary">Submit Claim</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Modal 3: Admin Login Modal -->
-    <div id="adminModal" class="modal hidden">
+    <div id="adminModal" class="modal hidden" onclick="if(event.target===this) closeModal('adminModal')">
         <div class="modal-content" style="max-width: 400px;">
             <div class="modal-header">
                 <div class="modal-title-group">
@@ -341,24 +341,314 @@
                     </div>
                     <h2>Coordinator Admin Login</h2>
                 </div>
-                <button type="button" class="close-btn" data-close="adminModal">&times;</button>
+                <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
             </div>
             <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">
                 Enter the coordinator password to verify student claims and manage listings. (Demo password: <strong>admin123</strong>)
             </p>
-            <form id="adminLoginForm">
+            <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
                 <div class="form-group">
                     <label>Admin Password *</label>
                     <input type="password" id="adminPasswordInput" placeholder="Enter password" required>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" data-close="adminModal">Cancel</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Cancel</button>
                     <button type="submit" class="btn btn-primary">Unlock Admin Mode</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}?v=3"></script>
+    <!-- Inline Application Logic (Zero External File Dependencies) -->
+    <script>
+        let allItems = [];
+        let currentTypeFilter = 'All';
+        let isAdmin = false;
+        let adminPassword = '';
+
+        const CATEGORY_SVGS = {
+            'Electronics': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>',
+            'ID Cards & Documents': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>',
+            'Books & Notes': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
+            'Accessories & Keys': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>',
+            'Bags & Wallets': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+            'Other': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, isError) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = isError ? '#dc2626' : '#0f172a';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openReportModal() {
+            const dateInput = document.getElementById('reportDateInput');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function openClaimModal(id, title) {
+            document.getElementById('claimItemId').value = id;
+            document.getElementById('claimItemTitle').textContent = 'Verifying ownership for: ' + title;
+            document.getElementById('claimModal').classList.remove('hidden');
+        }
+
+        function setTypeFilter(type, btnEl) {
+            currentTypeFilter = type;
+            document.querySelectorAll('#typeTabs .tab').forEach(t => t.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderItems();
+        }
+
+        async function fetchItems() {
+            const grid = document.getElementById('itemsGrid');
+            try {
+                const res = await fetch('/api/items?t=' + Date.now());
+                if (!res.ok) throw new Error('Server returned ' + res.status);
+                allItems = await res.json();
+                updateStats();
+                renderItems();
+            } catch (err) {
+                grid.innerHTML = '<div class="empty-state"><h3>Unable to load items</h3><p>' + escapeHtml(err.message) + '</p></div>';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = allItems.length;
+            document.getElementById('statLost').textContent = allItems.filter(i => i.type === 'Lost').length;
+            document.getElementById('statFound').textContent = allItems.filter(i => i.type === 'Found').length;
+            document.getElementById('statClaimed').textContent = allItems.filter(i => i.status === 'Claimed').length;
+        }
+
+        function renderItems() {
+            const grid = document.getElementById('itemsGrid');
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const category = document.getElementById('categoryFilter').value;
+
+            const filtered = allItems.filter(item => {
+                const matchesSearch =
+                    item.title.toLowerCase().includes(query) ||
+                    item.location.toLowerCase().includes(query) ||
+                    (item.description || '').toLowerCase().includes(query) ||
+                    item.reporter_name.toLowerCase().includes(query);
+                const matchesCategory = category === 'All' || item.category === category;
+                const matchesType =
+                    currentTypeFilter === 'All' ||
+                    (currentTypeFilter === 'Claimed' ? item.status === 'Claimed' : item.type === currentTypeFilter);
+
+                return matchesSearch && matchesCategory && matchesType;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>No matching items found</h3><p>Try clearing your search filters or click "Report Item" above to add a listing.</p></div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const typeBadge = item.type === 'Lost' ? 'badge-lost' : 'badge-found';
+                const statusBadge =
+                    item.status === 'Open' ? 'badge-open' :
+                    item.status === 'Pending' ? 'badge-pending' : 'badge-claimed';
+
+                const svgIcon = CATEGORY_SVGS[item.category] || CATEGORY_SVGS['Other'];
+
+                const mediaHtml = item.image_path
+                    ? '<img src="' + item.image_path + '" alt="' + escapeHtml(item.title) + '" class="card-img">'
+                    : '<div class="card-illustration"><div class="card-illustration-icon">' + svgIcon + '</div><span>' + escapeHtml(item.category) + '</span></div>';
+
+                const claimsHtml = item.claims && item.claims.length > 0
+                    ? item.claims.map(c => '<div class="claim-entry"><strong>' + escapeHtml(c.claimant_name) + '</strong> (' + escapeHtml(c.roll_number) + ') &bull; ' + escapeHtml(c.contact) + '<br><em>Proof:</em> ' + escapeHtml(c.proof_description) + '</div>').join('')
+                    : '<p style="margin-top:4px; color:#64748b;">No claims submitted yet.</p>';
+
+                const adminControls = isAdmin
+                    ? '<div class="admin-box"><strong>Admin Verification Panel (' + (item.claims ? item.claims.length : 0) + ' Claims):</strong>' + claimsHtml +
+                      '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
+                      '<button type="button" class="btn btn-success btn-sm" onclick="updateStatus(' + item.id + ', \'Claimed\')">Approve Claim</button>' +
+                      '<button type="button" class="btn btn-outline btn-sm" onclick="updateStatus(' + item.id + ', \'Open\')">Reopen</button>' +
+                      '<button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(' + item.id + ')">Delete</button>' +
+                      '</div></div>'
+                    : '';
+
+                const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
+                const actionBtn = item.status !== 'Claimed'
+                    ? '<button type="button" class="btn btn-primary btn-sm" onclick="openClaimModal(' + item.id + ', \'' + safeTitle + '\')">Claim Item</button>'
+                    : '<span style="font-size:0.82rem; font-weight:700; color:#16a34a;">✓ Resolved</span>';
+
+                return '<article class="card">' +
+                    '<div class="card-media">' + mediaHtml +
+                    '<div class="card-badges-overlay"><span class="badge ' + typeBadge + '">' + escapeHtml(item.type) + '</span><span class="badge ' + statusBadge + '">' + escapeHtml(item.status) + '</span></div>' +
+                    '</div>' +
+                    '<div class="card-body">' +
+                    '<span class="card-category-tag">' + escapeHtml(item.category) + '</span>' +
+                    '<h3>' + escapeHtml(item.title) + '</h3>' +
+                    '<div class="card-meta-list">' +
+                    '<div class="meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span>' + escapeHtml(item.location) + '</span></div>' +
+                    '<div class="meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>' + escapeHtml(item.date) + ' &bull; By ' + escapeHtml(item.reporter_name) + '</span></div>' +
+                    '</div>' +
+                    '<p class="card-desc">' + escapeHtml(item.description) + '</p>' +
+                    '<div class="card-footer"><span class="contact-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>' + escapeHtml(item.reporter_contact) + '</span>' + actionBtn + '</div>' +
+                    adminControls +
+                    '</div></article>';
+            }).join('');
+        }
+
+        async function submitReportForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('reportSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+
+            try {
+                const formData = new FormData(e.target);
+                const res = await fetch('/api/items', { method: 'POST', body: formData });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Failed to submit report');
+
+                e.target.reset();
+                closeModal('reportModal');
+                showToast('Report published successfully!', false);
+                await fetchItems();
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Submit Report';
+            }
+        }
+
+        async function submitClaimForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('claimSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+
+            try {
+                const payload = {
+                    item_id: document.getElementById('claimItemId').value,
+                    claimant_name: document.getElementById('claimantName').value,
+                    roll_number: document.getElementById('claimantRoll').value,
+                    contact: document.getElementById('claimantContact').value,
+                    proof_description: document.getElementById('claimProof').value
+                };
+                const res = await fetch('/api/claim', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Failed to submit claim');
+
+                e.target.reset();
+                closeModal('claimModal');
+                showToast('Claim submitted for verification!', false);
+                await fetchItems();
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Submit Claim';
+            }
+        }
+
+        function handleAdminToggle() {
+            const toggleBtn = document.getElementById('toggleAdminBtn');
+            const label = document.getElementById('adminBtnLabel');
+
+            if (!isAdmin) {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
+            } else {
+                isAdmin = false;
+                adminPassword = '';
+                label.textContent = 'Admin Mode: OFF';
+                toggleBtn.classList.remove('btn-primary');
+                toggleBtn.classList.add('btn-outline');
+                showToast('Admin Mode Disabled', false);
+                renderItems();
+            }
+        }
+
+        async function submitAdminLogin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('adminPasswordInput').value;
+            const toggleBtn = document.getElementById('toggleAdminBtn');
+            const label = document.getElementById('adminBtnLabel');
+
+            try {
+                const res = await fetch('/api/verify-admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: entered })
+                });
+                if (!res.ok) {
+                    showToast('Incorrect admin password!', true);
+                    return;
+                }
+                adminPassword = entered;
+                isAdmin = true;
+                label.textContent = 'Admin Mode: ON';
+                toggleBtn.classList.remove('btn-outline');
+                toggleBtn.classList.add('btn-primary');
+                closeModal('adminModal');
+                showToast('Admin Mode Enabled', false);
+                renderItems();
+            } catch (err) {
+                showToast('Could not verify password.', true);
+            }
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                const res = await fetch('/api/items/' + id + '/status', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: status, password: adminPassword })
+                });
+                if (!res.ok) throw new Error('Action failed');
+                showToast('Item marked as ' + status, false);
+                await fetchItems();
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Delete this report permanently?')) return;
+            try {
+                const res = await fetch('/api/items/' + id, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: adminPassword })
+                });
+                if (!res.ok) throw new Error('Delete failed');
+                showToast('Report deleted', false);
+                await fetchItems();
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        // Load data immediately on page load
+        fetchItems();
+    </script>
 </body>
 </html>
