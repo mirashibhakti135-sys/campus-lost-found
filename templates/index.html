@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFind | College Lost & Found Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -27,7 +27,7 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
-                    <span id="adminBtnLabel">Admin Mode: OFF</span>
+                    <span id="adminBtnLabel">Admin Dashboard</span>
                 </button>
                 <button type="button" id="openReportBtn" onclick="openReportModal()" class="btn btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -154,7 +154,59 @@
             </div>
         </section>
 
-        <!-- Search & Filter Controls -->
+        <!-- DEDICATED ADMIN DASHBOARD (Visible when Admin is logged in) -->
+        <section id="adminDashboardSection" class="admin-dashboard hidden">
+            <div class="admin-dash-header">
+                <div class="admin-dash-title">
+                    <div class="modal-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Coordinator Records Management Dashboard</h2>
+                        <p style="font-size:0.82rem; color:#64748b;">Maintain all reports, compare hidden proofs with student claims, edit entries, or export CSV.</p>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openReportModal()">+ Add New Record</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="exportRecordsCSV()">⬇ Export CSV</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout Admin</button>
+                </div>
+            </div>
+
+            <div class="admin-dash-controls">
+                <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Filter records by ID, title, roll number, reporter, or secret proof...">
+                <select id="adminStatusFilter" onchange="renderAdminTable()">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending Claims Only</option>
+                    <option value="Open">Open Records</option>
+                    <option value="Claimed">Claimed / Resolved</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>ID & Type</th>
+                            <th>Item & Location</th>
+                            <th>Hidden Secret Proof</th>
+                            <th>Reporter Details</th>
+                            <th>Submitted Claims</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Public Search & Filter Controls -->
         <section class="filter-bar">
             <div class="search-wrapper">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -180,7 +232,7 @@
             </div>
         </section>
 
-        <!-- Items Grid -->
+        <!-- Public Items Grid -->
         <section id="itemsGrid" class="items-grid">
             <div class="empty-state">
                 <h3>Loading campus listings...</h3>
@@ -352,7 +404,7 @@
                 <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
             </div>
             <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">
-                Enter the coordinator password to unlock hidden item proofs and verify student claims. (Demo password: <strong>admin123</strong>)
+                Enter the coordinator password to open the Admin Records Dashboard. (Demo password: <strong>admin123</strong>)
             </p>
             <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
                 <div class="form-group">
@@ -361,7 +413,94 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Unlock Admin Mode</button>
+                    <button type="submit" class="btn btn-primary">Open Dashboard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Edit Record Modal (Admin Only) -->
+    <div id="editModal" class="modal hidden" onclick="if(event.target===this) closeModal('editModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </div>
+                    <h2>Edit Database Record</h2>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="editForm" onsubmit="submitEditForm(event)">
+                <input type="hidden" id="editItemId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type *</label>
+                        <select id="editType" required>
+                            <option value="Found">Found</option>
+                            <option value="Lost">Lost</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="editStatus" required>
+                            <option value="Open">Open</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Claimed">Claimed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Title *</label>
+                        <input type="text" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="editCategory" required>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Cards & Documents">ID Cards & Documents</option>
+                            <option value="Books & Notes">Books & Notes</option>
+                            <option value="Accessories & Keys">Accessories & Keys</option>
+                            <option value="Bags & Wallets">Bags & Wallets</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="editLocation" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="editDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Public Description *</label>
+                    <textarea id="editDescription" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Hidden Secret Proof *</label>
+                    <textarea id="editSecretProof" rows="2" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Reporter Name *</label>
+                        <input type="text" id="editReporterName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Reporter Contact *</label>
+                        <input type="text" id="editReporterContact" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -419,6 +558,25 @@
             document.getElementById('claimModal').classList.remove('hidden');
         }
 
+        function openEditModal(id) {
+            const item = allItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editType').value = item.type;
+            document.getElementById('editStatus').value = item.status;
+            document.getElementById('editTitle').value = item.title;
+            document.getElementById('editCategory').value = item.category;
+            document.getElementById('editLocation').value = item.location;
+            document.getElementById('editDate').value = item.date;
+            document.getElementById('editDescription').value = item.description || '';
+            document.getElementById('editSecretProof').value = item.secret_proof || '';
+            document.getElementById('editReporterName').value = item.reporter_name;
+            document.getElementById('editReporterContact').value = item.reporter_contact;
+
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
         function setTypeFilter(type, btnEl) {
             currentTypeFilter = type;
             document.querySelectorAll('#typeTabs .tab').forEach(t => t.classList.remove('active'));
@@ -438,6 +596,7 @@
                 allItems = await res.json();
                 updateStats();
                 renderItems();
+                if (isAdmin) renderAdminTable();
             } catch (err) {
                 grid.innerHTML = '<div class="empty-state"><h3>Unable to load items</h3><p>' + escapeHtml(err.message) + '</p></div>';
             }
@@ -448,6 +607,60 @@
             document.getElementById('statLost').textContent = allItems.filter(i => i.type === 'Lost').length;
             document.getElementById('statFound').textContent = allItems.filter(i => i.type === 'Found').length;
             document.getElementById('statClaimed').textContent = allItems.filter(i => i.status === 'Claimed').length;
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            const q = document.getElementById('adminSearchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('adminStatusFilter').value;
+
+            const rows = allItems.filter(item => {
+                const claimsText = (item.claims || []).map(c => c.claimant_name + ' ' + c.roll_number + ' ' + c.proof_description).join(' ').toLowerCase();
+                const matchesSearch =
+                    String(item.id).includes(q) ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.location.toLowerCase().includes(q) ||
+                    item.reporter_name.toLowerCase().includes(q) ||
+                    (item.secret_proof || '').toLowerCase().includes(q) ||
+                    claimsText.includes(q);
+                const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">No records match the current filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(item => {
+                const typeBadge = item.type === 'Lost' ? 'badge-lost' : 'badge-found';
+                const statusBadge =
+                    item.status === 'Open' ? 'badge-open' :
+                    item.status === 'Pending' ? 'badge-pending' : 'badge-claimed';
+
+                const photoThumb = item.image_path
+                    ? '<div style="margin-top:6px;"><img src="' + item.image_path + '" style="width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #cbd5e1;"></div>'
+                    : '';
+
+                const claimsHtml = item.claims && item.claims.length > 0
+                    ? item.claims.map(c => '<div class="claim-entry"><strong>' + escapeHtml(c.claimant_name) + '</strong> (' + escapeHtml(c.roll_number) + ')<br><span style="color:#64748b;">' + escapeHtml(c.contact) + '</span><br><em>Proof:</em> ' + escapeHtml(c.proof_description) + '</div>').join('')
+                    : '<span style="color:#94a3b8;">No claims yet</span>';
+
+                return '<tr>' +
+                    '<td><strong>#' + item.id + '</strong><br><span class="badge ' + typeBadge + '" style="margin-top:4px; display:inline-block;">' + escapeHtml(item.type) + '</span></td>' +
+                    '<td><strong>' + escapeHtml(item.title) + '</strong><br><span style="color:#64748b; font-size:0.78rem;">' + escapeHtml(item.category) + ' &bull; ' + escapeHtml(item.location) + '<br>' + escapeHtml(item.date) + '</span>' + photoThumb + '</td>' +
+                    '<td><div class="secret-pill">' + escapeHtml(item.secret_proof || 'None') + '</div><div style="font-size:0.78rem; color:#475569; margin-top:4px;"><em>Public:</em> ' + escapeHtml(item.description) + '</div></td>' +
+                    '<td><strong>' + escapeHtml(item.reporter_name) + '</strong><br><span style="color:#64748b;">' + escapeHtml(item.reporter_contact) + '</span></td>' +
+                    '<td style="min-width:210px;">' + claimsHtml + '</td>' +
+                    '<td><span class="badge ' + statusBadge + '">' + escapeHtml(item.status) + '</span></td>' +
+                    '<td><div class="table-actions">' +
+                    (item.status !== 'Claimed' ? '<button type="button" class="btn btn-success btn-sm" onclick="updateStatus(' + item.id + ', \'Claimed\')">✓ Approve</button>' : '') +
+                    (item.status !== 'Open' ? '<button type="button" class="btn btn-outline btn-sm" onclick="updateStatus(' + item.id + ', \'Open\')">↺ Reopen</button>' : '') +
+                    '<button type="button" class="btn btn-outline btn-sm" onclick="openEditModal(' + item.id + ')">✎ Edit</button>' +
+                    '<button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(' + item.id + ')">✕ Delete</button>' +
+                    '</div></td>' +
+                    '</tr>';
+            }).join('');
         }
 
         function renderItems() {
@@ -497,23 +710,6 @@
                     ? '<div style="font-size: 0.78rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; padding: 7px 10px; border-radius: 8px; margin-bottom: 12px;">🔒 <strong>Blind Verification:</strong> Identifying marks are hidden from public view.</div>'
                     : '';
 
-                const claimsHtml = item.claims && item.claims.length > 0
-                    ? item.claims.map(c => '<div class="claim-entry"><strong>' + escapeHtml(c.claimant_name) + '</strong> (' + escapeHtml(c.roll_number) + ') &bull; ' + escapeHtml(c.contact) + '<br><em>Claimant Proof:</em> ' + escapeHtml(c.proof_description) + '</div>').join('')
-                    : '<p style="margin-top:4px; color:#64748b;">No claims submitted yet.</p>';
-
-                const adminControls = isAdmin
-                    ? '<div class="admin-box">' +
-                      '<div style="background:#eff6ff; border:1px solid #bfdbfe; padding:8px; border-radius:6px; margin-bottom:8px; color:#1e3a8a;">' +
-                      '<strong>🔑 Original Secret Proof:</strong><br>' + escapeHtml(item.secret_proof || 'None provided') +
-                      '</div>' +
-                      '<strong>Student Claims (' + (item.claims ? item.claims.length : 0) + '):</strong>' + claimsHtml +
-                      '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
-                      '<button type="button" class="btn btn-success btn-sm" onclick="updateStatus(' + item.id + ', \'Claimed\')">Approve Claim</button>' +
-                      '<button type="button" class="btn btn-outline btn-sm" onclick="updateStatus(' + item.id + ', \'Open\')">Reopen</button>' +
-                      '<button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(' + item.id + ')">Delete</button>' +
-                      '</div></div>'
-                    : '';
-
                 const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
                 const actionBtn = item.status !== 'Claimed'
                     ? '<button type="button" class="btn btn-primary btn-sm" onclick="openClaimModal(' + item.id + ', \'' + safeTitle + '\')">Claim Item</button>'
@@ -533,7 +729,6 @@
                     '<p class="card-desc">' + escapeHtml(item.description) + '</p>' +
                     shieldNotice +
                     '<div class="card-footer"><span class="contact-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>' + escapeHtml(item.reporter_contact) + '</span>' + actionBtn + '</div>' +
-                    adminControls +
                     '</div></article>';
             }).join('');
         }
@@ -596,30 +791,62 @@
             }
         }
 
-        function handleAdminToggle() {
-            const toggleBtn = document.getElementById('toggleAdminBtn');
-            const label = document.getElementById('adminBtnLabel');
+        async function submitEditForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('editItemId').value;
+            const payload = {
+                password: adminPassword,
+                type: document.getElementById('editType').value,
+                status: document.getElementById('editStatus').value,
+                title: document.getElementById('editTitle').value,
+                category: document.getElementById('editCategory').value,
+                location: document.getElementById('editLocation').value,
+                date: document.getElementById('editDate').value,
+                description: document.getElementById('editDescription').value,
+                secret_proof: document.getElementById('editSecretProof').value,
+                reporter_name: document.getElementById('editReporterName').value,
+                reporter_contact: document.getElementById('editReporterContact').value
+            };
 
+            try {
+                const res = await fetch('/api/items/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Failed to update record');
+                closeModal('editModal');
+                showToast('Record #' + id + ' updated!', false);
+                await fetchItems();
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        function handleAdminToggle() {
             if (!isAdmin) {
                 document.getElementById('adminPasswordInput').value = '';
                 document.getElementById('adminModal').classList.remove('hidden');
                 setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
             } else {
-                isAdmin = false;
-                adminPassword = '';
-                label.textContent = 'Admin Mode: OFF';
-                toggleBtn.classList.remove('btn-primary');
-                toggleBtn.classList.add('btn-outline');
-                showToast('Admin Mode Disabled', false);
-                fetchItems();
+                document.getElementById('adminDashboardSection').scrollIntoView({ behavior: 'smooth' });
             }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            adminPassword = '';
+            document.getElementById('adminBtnLabel').textContent = 'Admin Dashboard';
+            document.getElementById('toggleAdminBtn').classList.remove('btn-primary');
+            document.getElementById('toggleAdminBtn').classList.add('btn-outline');
+            document.getElementById('adminDashboardSection').classList.add('hidden');
+            showToast('Logged out of Admin Dashboard', false);
+            fetchItems();
         }
 
         async function submitAdminLogin(e) {
             e.preventDefault();
             const entered = document.getElementById('adminPasswordInput').value;
-            const toggleBtn = document.getElementById('toggleAdminBtn');
-            const label = document.getElementById('adminBtnLabel');
 
             try {
                 const res = await fetch('/api/verify-admin', {
@@ -633,15 +860,21 @@
                 }
                 adminPassword = entered;
                 isAdmin = true;
-                label.textContent = 'Admin Mode: ON';
-                toggleBtn.classList.remove('btn-outline');
-                toggleBtn.classList.add('btn-primary');
+                document.getElementById('adminBtnLabel').textContent = 'Dashboard Active';
+                document.getElementById('toggleAdminBtn').classList.remove('btn-outline');
+                document.getElementById('toggleAdminBtn').classList.add('btn-primary');
+                document.getElementById('adminDashboardSection').classList.remove('hidden');
                 closeModal('adminModal');
-                showToast('Admin Mode Enabled — Hidden Proofs Unlocked', false);
+                showToast('Coordinator Admin Dashboard Unlocked', false);
                 await fetchItems();
+                document.getElementById('adminDashboardSection').scrollIntoView({ behavior: 'smooth' });
             } catch (err) {
                 showToast('Could not verify password.', true);
             }
+        }
+
+        function exportRecordsCSV() {
+            window.location.href = '/api/export-csv?password=' + encodeURIComponent(adminPassword);
         }
 
         async function updateStatus(id, status) {
@@ -652,7 +885,7 @@
                     body: JSON.stringify({ status: status, password: adminPassword })
                 });
                 if (!res.ok) throw new Error('Action failed');
-                showToast('Item marked as ' + status, false);
+                showToast('Record #' + id + ' marked as ' + status, false);
                 await fetchItems();
             } catch (err) {
                 showToast(err.message, true);
@@ -660,7 +893,7 @@
         }
 
         async function deleteItem(id) {
-            if (!confirm('Delete this report permanently?')) return;
+            if (!confirm('Delete record #' + id + ' permanently?')) return;
             try {
                 const res = await fetch('/api/items/' + id, {
                     method: 'DELETE',
@@ -668,14 +901,13 @@
                     body: JSON.stringify({ password: adminPassword })
                 });
                 if (!res.ok) throw new Error('Delete failed');
-                showToast('Report deleted', false);
+                showToast('Record #' + id + ' deleted', false);
                 await fetchItems();
             } catch (err) {
                 showToast(err.message, true);
             }
         }
 
-        // Load data immediately on page load
         fetchItems();
     </script>
 </body>
