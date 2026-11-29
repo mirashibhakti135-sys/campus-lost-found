@@ -7,7 +7,22 @@ const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
 const toggleAdminBtn = document.getElementById('toggleAdminBtn');
 
-// Fetch items from Flask backend
+const CATEGORY_ICONS = {
+    'Electronics': 'smartphone',
+    'ID Cards & Documents': 'id-card',
+    'Books & Notes': 'book-open',
+    'Accessories & Keys': 'key-round',
+    'Bags & Wallets': 'briefcase',
+    'Other': 'package'
+};
+
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3200);
+}
+
 async function fetchItems() {
     const res = await fetch('/api/items');
     allItems = await res.json();
@@ -15,7 +30,6 @@ async function fetchItems() {
     renderItems();
 }
 
-// Update dashboard counters
 function updateStats() {
     document.getElementById('statTotal').textContent = allItems.length;
     document.getElementById('statLost').textContent = allItems.filter(i => i.type === 'Lost').length;
@@ -23,7 +37,6 @@ function updateStats() {
     document.getElementById('statClaimed').textContent = allItems.filter(i => i.status === 'Claimed').length;
 }
 
-// Render filtered item cards
 function renderItems() {
     const query = searchInput.value.toLowerCase();
     const category = categoryFilter.value;
@@ -42,7 +55,14 @@ function renderItems() {
     });
 
     if (filtered.length === 0) {
-        itemsGrid.innerHTML = `<p style="color:#64748b;">No matching items found.</p>`;
+        itemsGrid.innerHTML = `
+            <div class="empty-state">
+                <i data-lucide="search-x"></i>
+                <h3>No matching items found</h3>
+                <p>Try clearing your search filters or report a new lost/found item above.</p>
+            </div>
+        `;
+        lucide.createIcons();
         return;
     }
 
@@ -52,18 +72,23 @@ function renderItems() {
             item.status === 'Open' ? 'badge-open' :
             item.status === 'Pending' ? 'badge-pending' : 'badge-claimed';
 
-        const imageHtml = item.image_path
+        const iconName = CATEGORY_ICONS[item.category] || 'package';
+
+        const mediaHtml = item.image_path
             ? `<img src="${item.image_path}" alt="${item.title}" class="card-img">`
-            : `<div class="card-placeholder">No Image Provided</div>`;
+            : `<div class="card-illustration">
+                   <div class="card-illustration-icon"><i data-lucide="${iconName}"></i></div>
+                   <span>${item.category}</span>
+               </div>`;
 
         const claimsHtml = item.claims && item.claims.length > 0
             ? item.claims.map(c => `
                 <div class="claim-entry">
-                    <strong>${c.claimant_name}</strong> (${c.roll_number}) - ${c.contact}<br>
+                    <strong>${c.claimant_name}</strong> (${c.roll_number}) &bull; ${c.contact}<br>
                     <em>Proof:</em> ${c.proof_description}
                 </div>
             `).join('')
-            : `<p>No claims submitted yet.</p>`;
+            : `<p style="margin-top:4px; color:#64748b;">No claims submitted yet.</p>`;
 
         const adminControls = isAdmin ? `
             <div class="admin-box">
@@ -79,23 +104,26 @@ function renderItems() {
 
         return `
             <article class="card">
-                ${imageHtml}
-                <div class="card-body">
-                    <div class="badges">
+                <div class="card-media">
+                    ${mediaHtml}
+                    <div class="card-badges-overlay">
                         <span class="badge ${typeBadge}">${item.type}</span>
                         <span class="badge ${statusBadge}">${item.status}</span>
                     </div>
+                </div>
+                <div class="card-body">
+                    <span class="card-category-tag">${item.category}</span>
                     <h3>${item.title}</h3>
-                    <div class="card-meta">
-                        📍 ${item.location} &bull; 📅 ${item.date}<br>
-                        🏷️ ${item.category} &bull; By ${item.reporter_name}
+                    <div class="card-meta-list">
+                        <div class="meta-item"><i data-lucide="map-pin"></i> <span>${item.location}</span></div>
+                        <div class="meta-item"><i data-lucide="calendar"></i> <span>${item.date} &bull; Reported by ${item.reporter_name}</span></div>
                     </div>
                     <p class="card-desc">${item.description}</p>
                     <div class="card-footer">
-                        <span style="font-size:0.8rem; color:#64748b;">Contact: ${item.reporter_contact}</span>
+                        <span class="contact-chip"><i data-lucide="phone"></i> ${item.reporter_contact}</span>
                         ${item.status !== 'Claimed'
                             ? `<button class="btn btn-primary btn-sm" onclick="openClaimModal(${item.id}, '${item.title.replace(/'/g, "\\'")}')">Claim Item</button>`
-                            : `<span style="font-size:0.82rem; font-weight:600; color:#16a34a;">Resolved</span>`
+                            : `<span style="font-size:0.82rem; font-weight:700; color:#16a34a;">✓ Resolved</span>`
                         }
                     </div>
                     ${adminControls}
@@ -103,9 +131,11 @@ function renderItems() {
             </article>
         `;
     }).join('');
+
+    lucide.createIcons();
 }
 
-// Modal Open/Close Handlers
+// Modal Handlers
 document.getElementById('openReportBtn').addEventListener('click', () => {
     document.getElementById('reportModal').classList.remove('hidden');
 });
@@ -118,26 +148,23 @@ document.querySelectorAll('[data-close]').forEach(btn => {
 
 function openClaimModal(id, title) {
     document.getElementById('claimItemId').value = id;
-    document.getElementById('claimItemTitle').textContent = `Item: ${title}`;
+    document.getElementById('claimItemTitle').textContent = `Verifying ownership for: ${title}`;
     document.getElementById('claimModal').classList.remove('hidden');
 }
 
-// Submit New Item Report
+// Form Submissions
 document.getElementById('reportForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-    const res = await fetch('/api/items', {
-        method: 'POST',
-        body: formData
-    });
+    const res = await fetch('/api/items', { method: 'POST', body: formData });
     if (res.ok) {
         e.target.reset();
         document.getElementById('reportModal').classList.add('hidden');
+        showToast('Report published successfully!');
         fetchItems();
     }
 });
 
-// Submit Ownership Claim
 document.getElementById('claimForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
@@ -155,6 +182,7 @@ document.getElementById('claimForm').addEventListener('submit', async (e) => {
     if (res.ok) {
         e.target.reset();
         document.getElementById('claimModal').classList.add('hidden');
+        showToast('Claim submitted for verification!');
         fetchItems();
     }
 });
@@ -166,16 +194,18 @@ async function updateStatus(id, status) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
     });
+    showToast(`Item marked as ${status}`);
     fetchItems();
 }
 
 async function deleteItem(id) {
     if (!confirm('Delete this report permanently?')) return;
     await fetch(`/api/items/${id}`, { method: 'DELETE' });
+    showToast('Report deleted');
     fetchItems();
 }
 
-// Filter & Admin Toggle Listeners
+// Filter & Admin Listeners
 searchInput.addEventListener('input', renderItems);
 categoryFilter.addEventListener('change', renderItems);
 
@@ -190,11 +220,12 @@ document.querySelectorAll('#typeTabs .tab').forEach(tab => {
 
 toggleAdminBtn.addEventListener('click', () => {
     isAdmin = !isAdmin;
-    toggleAdminBtn.textContent = `Admin Mode: ${isAdmin ? 'ON' : 'OFF'}`;
+    toggleAdminBtn.innerHTML = `<i data-lucide="shield"></i><span>Admin Mode: ${isAdmin ? 'ON' : 'OFF'}</span>`;
     toggleAdminBtn.classList.toggle('btn-primary', isAdmin);
     toggleAdminBtn.classList.toggle('btn-outline', !isAdmin);
     renderItems();
 });
 
-// Initial load
+// Initialize icons and load data
+lucide.createIcons();
 fetchItems();
