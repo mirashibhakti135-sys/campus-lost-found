@@ -29,6 +29,7 @@ def init_db():
                 location TEXT NOT NULL,
                 date TEXT NOT NULL,
                 description TEXT,
+                secret_proof TEXT,
                 image_path TEXT,
                 reporter_name TEXT NOT NULL,
                 reporter_contact TEXT NOT NULL,
@@ -36,6 +37,11 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         ''')
+        # Migrate existing database if secret_proof column does not exist yet
+        cols = [row[1] for row in conn.execute('PRAGMA table_info(items)').fetchall()]
+        if 'secret_proof' not in cols:
+            conn.execute("ALTER TABLE items ADD COLUMN secret_proof TEXT DEFAULT ''")
+
         conn.execute('''
             CREATE TABLE IF NOT EXISTS claims (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,7 +55,7 @@ def init_db():
             )
         ''')
 
-        # Seed realistic sample records if database is empty (for Render restarts)
+        # Seed realistic sample records if database is empty
         count = conn.execute('SELECT COUNT(*) FROM items').fetchone()[0]
         if count == 0:
             now = datetime.now().strftime('%Y-%m-%d %H:%M')
@@ -61,7 +67,8 @@ def init_db():
                     'ID Cards & Documents',
                     'Central Library - 2nd Floor Reading Hall',
                     today,
-                    'Blue lanyard attached. Found near the reference desk around 2:30 PM.',
+                    'Found near the reference desk around 2:30 PM. Name & roll number hidden for security.',
+                    'Student Name: Omkar Shinde, Roll No: AM2119, Blue college lanyard attached.',
                     '',
                     'Rohan Kulkarni',
                     '9823011223',
@@ -74,7 +81,8 @@ def init_db():
                     'Electronics',
                     'Main Canteen / Cafeteria',
                     today,
-                    'Matte black charging case with a small scratch on the lid. Left on corner table.',
+                    'Lost matte black earbuds charging case during lunch break. Reward/thanks if found!',
+                    'Has a small white anime sticker on the bottom and left earbud has a tiny scratch.',
                     '',
                     'Sneha Patil',
                     'sneha.patil@college.edu',
@@ -87,7 +95,8 @@ def init_db():
                     'Electronics',
                     'Computer Lab 3',
                     today,
-                    'Black scientific calculator left on PC #14 after afternoon practical session.',
+                    'Scientific calculator left on a desk after the afternoon practical session.',
+                    'Left on PC #14; initials "A.J." scratched lightly on the back sliding cover.',
                     '',
                     'Prof. Deshmukh',
                     'Lab 3 Staff Room',
@@ -97,12 +106,11 @@ def init_db():
             ]
             conn.executemany('''
                 INSERT INTO items (
-                    type, title, category, location, date, description,
+                    type, title, category, location, date, description, secret_proof,
                     image_path, reporter_name, reporter_contact, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', sample_items)
 
-            # Add a sample pending claim on the calculator so Admin Mode can be tested immediately
             calc_id = conn.execute(
                 "SELECT id FROM items WHERE title LIKE '%Casio%'"
             ).fetchone()[0]
@@ -114,7 +122,7 @@ def init_db():
                 'Aditya Joshi',
                 'AM2142',
                 '9876543210',
-                'My initials "A.J." are scratched lightly on the back sliding cover.',
+                'I was sitting at PC #14 and my initials "A.J." are scratched on the back cover.',
                 now
             ))
         conn.commit()
@@ -152,10 +160,10 @@ def items():
 
             conn.execute('''
                 INSERT INTO items (
-                    type, title, category, location, date, description,
+                    type, title, category, location, date, description, secret_proof,
                     image_path, reporter_name, reporter_contact, status, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', ?)
             ''', (
                 request.form['type'].strip(),
                 request.form['title'].strip(),
@@ -163,6 +171,7 @@ def items():
                 request.form['location'].strip(),
                 request.form['date'].strip(),
                 request.form.get('description', '').strip(),
+                request.form.get('secret_proof', '').strip(),
                 image_data_url,
                 request.form['reporter_name'].strip(),
                 request.form['reporter_contact'].strip(),
@@ -173,15 +182,29 @@ def items():
         except Exception as e:
             return jsonify({'error': str(e)}), 400
 
+    # Check if caller is authenticated as Admin
+    is_admin_req = request.headers.get('X-Admin-Password') == ADMIN_PASSWORD
+
     rows = conn.execute('SELECT * FROM items ORDER BY id DESC').fetchall()
     items_list = []
     for row in rows:
         item_dict = dict(row)
-        claims = conn.execute(
-            'SELECT * FROM claims WHERE item_id = ? ORDER BY id DESC',
-            (row['id'],)
-        ).fetchall()
-        item_dict['claims'] = [dict(c) for c in claims]
+        if not is_admin_req:
+            # Strip private verification fields from public API response!
+            item_dict['secret_proof'] = ''
+            item_dict['claims'] = []
+            # For Found items, hide uploaded photo & direct finder contact until admin verifies claim
+            if item_dict['type'] == 'Found':
+                item_dict['has_hidden_photo'] = bool(item_dict['image_path'])
+                item_dict['image_path'] = ''
+                item_dict['reporter_contact'] = 'Hidden (Verified via Admin)'
+        else:
+            item_dict['has_hidden_photo'] = bool(item_dict['image_path'])
+            claims = conn.execute(
+                'SELECT * FROM claims WHERE item_id = ? ORDER BY id DESC',
+                (row['id'],)
+            ).fetchall()
+            item_dict['claims'] = [dict(c) for c in claims]
         items_list.append(item_dict)
     return jsonify(items_list)
 
