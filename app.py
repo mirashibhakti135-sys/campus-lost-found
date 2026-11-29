@@ -1,8 +1,10 @@
 import base64
+import csv
+import io
 import os
 import sqlite3
 from datetime import datetime
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, Response
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024  # 4MB limit
@@ -37,7 +39,6 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         ''')
-        # Migrate existing database if secret_proof column does not exist yet
         cols = [row[1] for row in conn.execute('PRAGMA table_info(items)').fetchall()]
         if 'secret_proof' not in cols:
             conn.execute("ALTER TABLE items ADD COLUMN secret_proof TEXT DEFAULT ''")
@@ -55,7 +56,6 @@ def init_db():
             )
         ''')
 
-        # Seed realistic sample records if database is empty
         count = conn.execute('SELECT COUNT(*) FROM items').fetchone()[0]
         if count == 0:
             now = datetime.now().strftime('%Y-%m-%d %H:%M')
@@ -182,7 +182,6 @@ def items():
         except Exception as e:
             return jsonify({'error': str(e)}), 400
 
-    # Check if caller is authenticated as Admin
     is_admin_req = request.headers.get('X-Admin-Password') == ADMIN_PASSWORD
 
     rows = conn.execute('SELECT * FROM items ORDER BY id DESC').fetchall()
@@ -190,10 +189,8 @@ def items():
     for row in rows:
         item_dict = dict(row)
         if not is_admin_req:
-            # Strip private verification fields from public API response!
             item_dict['secret_proof'] = ''
             item_dict['claims'] = []
-            # For Found items, hide uploaded photo & direct finder contact until admin verifies claim
             if item_dict['type'] == 'Found':
                 item_dict['has_hidden_photo'] = bool(item_dict['image_path'])
                 item_dict['image_path'] = ''
@@ -207,6 +204,36 @@ def items():
             item_dict['claims'] = [dict(c) for c in claims]
         items_list.append(item_dict)
     return jsonify(items_list)
+
+
+@app.route('/api/items/<int:item_id>', methods=['PUT'])
+def edit_item(item_id):
+    data = request.get_json(silent=True) or {}
+    if data.get('password') != ADMIN_PASSWORD:
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    conn = get_db()
+    conn.execute('''
+        UPDATE items
+        SET type = ?, title = ?, category = ?, location = ?, date = ?,
+            description = ?, secret_proof = ?, reporter_name = ?,
+            reporter_contact = ?, status = ?
+        WHERE id = ?
+    ''', (
+        data['type'].strip(),
+        data['title'].strip(),
+        data['category'].strip(),
+        data['location'].strip(),
+        data['date'].strip(),
+        data['description'].strip(),
+        data['secret_proof'].strip(),
+        data['reporter_name'].strip(),
+        data['reporter_contact'].strip(),
+        data['status'].strip(),
+        item_id
+    ))
+    conn.commit()
+    return jsonify({'message': 'Record updated successfully'})
 
 
 @app.route('/api/claim', methods=['POST'])
@@ -266,6 +293,35 @@ def delete_item(item_id):
     conn.execute('DELETE FROM items WHERE id = ?', (item_id,))
     conn.commit()
     return jsonify({'message': 'Item removed'})
+
+
+@app.route('/api/export-csv', methods=['GET'])
+def export_csv():
+    if request.args.get('password') != ADMIN_PASSWORD:
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    conn = get_db()
+    rows = conn.execute('SELECT * FROM items ORDER BY id DESC').fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        'ID', 'Type', 'Title', 'Category', 'Location', 'Date',
+        'Public Description', 'Secret Verification Proof',
+        'Reporter Name', 'Reporter Contact', 'Status', 'Created At'
+    ])
+    for r in rows:
+        writer.writerow([
+            r['id'], r['type'], r['title'], r['category'], r['location'], r['date'],
+            r['description'], r['secret_proof'], r['reporter_name'],
+            r['reporter_contact'], r['status'], r['created_at']
+        ])
+
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=campus_lost_found_records.csv'}
+    )
 
 
 if __name__ == '__main__':
