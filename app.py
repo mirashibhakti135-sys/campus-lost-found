@@ -1,20 +1,22 @@
+import base64
 import os
 import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify
-from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
-app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5MB max upload
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024  # 4MB limit
 
 DB_PATH = 'database.db'
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
+
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute('PRAGMA foreign_keys = ON')
     return conn
+
 
 def init_db():
     with get_db() as conn:
@@ -47,45 +49,129 @@ def init_db():
             )
         ''')
 
+        # Seed realistic sample records if database is empty (for Render restarts)
+        count = conn.execute('SELECT COUNT(*) FROM items').fetchone()[0]
+        if count == 0:
+            now = datetime.now().strftime('%Y-%m-%d %H:%M')
+            today = datetime.now().strftime('%Y-%m-%d')
+            sample_items = [
+                (
+                    'Found',
+                    'College Student ID Card',
+                    'ID Cards & Documents',
+                    'Central Library - 2nd Floor Reading Hall',
+                    today,
+                    'Blue lanyard attached. Found near the reference desk around 2:30 PM.',
+                    '',
+                    'Rohan Kulkarni',
+                    '9823011223',
+                    'Open',
+                    now
+                ),
+                (
+                    'Lost',
+                    'Black Boat Airdopes 141 Charging Case',
+                    'Electronics',
+                    'Main Canteen / Cafeteria',
+                    today,
+                    'Matte black charging case with a small scratch on the lid. Left on corner table.',
+                    '',
+                    'Sneha Patil',
+                    'sneha.patil@college.edu',
+                    'Open',
+                    now
+                ),
+                (
+                    'Found',
+                    'Casio FX-991EX Scientific Calculator',
+                    'Electronics',
+                    'Computer Lab 3',
+                    today,
+                    'Black scientific calculator left on PC #14 after afternoon practical session.',
+                    '',
+                    'Prof. Deshmukh',
+                    'Lab 3 Staff Room',
+                    'Pending',
+                    now
+                )
+            ]
+            conn.executemany('''
+                INSERT INTO items (
+                    type, title, category, location, date, description,
+                    image_path, reporter_name, reporter_contact, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', sample_items)
+
+            # Add a sample pending claim on the calculator so Admin Mode can be tested immediately
+            calc_id = conn.execute(
+                "SELECT id FROM items WHERE title LIKE '%Casio%'"
+            ).fetchone()[0]
+            conn.execute('''
+                INSERT INTO claims (item_id, claimant_name, roll_number, contact, proof_description, submitted_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+            ''', (
+                calc_id,
+                'Aditya Joshi',
+                'AM2142',
+                '9876543210',
+                'My initials "A.J." are scratched lightly on the back sliding cover.',
+                now
+            ))
+        conn.commit()
+
+
 init_db()
+
 
 @app.route('/')
 def index():
     return render_template('index.html')
 
+
+@app.route('/api/verify-admin', methods=['POST'])
+def verify_admin():
+    data = request.get_json(silent=True) or {}
+    if data.get('password') == ADMIN_PASSWORD:
+        return jsonify({'authenticated': True})
+    return jsonify({'authenticated': False, 'error': 'Incorrect admin password'}), 401
+
+
 @app.route('/api/items', methods=['GET', 'POST'])
 def items():
     conn = get_db()
     if request.method == 'POST':
-        file = request.files.get('image')
-        image_path = ''
-        if file and file.filename:
-            timestamp = datetime.now().strftime('%Y%m%d%H%M%S_')
-            filename = timestamp + secure_filename(file.filename)
-            save_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            file.save(save_path)
-            image_path = f'/static/uploads/{filename}'
+        try:
+            file = request.files.get('image')
+            image_data_url = ''
+            if file and file.filename:
+                mime_type = file.mimetype or 'image/jpeg'
+                if not mime_type.startswith('image/'):
+                    return jsonify({'error': 'Only image files are allowed'}), 400
+                encoded = base64.b64encode(file.read()).decode('utf-8')
+                image_data_url = f'data:{mime_type};base64,{encoded}'
 
-        conn.execute('''
-            INSERT INTO items (
-                type, title, category, location, date, description,
-                image_path, reporter_name, reporter_contact, status, created_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', ?)
-        ''', (
-            request.form['type'],
-            request.form['title'],
-            request.form['category'],
-            request.form['location'],
-            request.form['date'],
-            request.form.get('description', ''),
-            image_path,
-            request.form['reporter_name'],
-            request.form['reporter_contact'],
-            datetime.now().strftime('%Y-%m-%d %H:%M')
-        ))
-        conn.commit()
-        return jsonify({'message': 'Item posted successfully!'}), 201
+            conn.execute('''
+                INSERT INTO items (
+                    type, title, category, location, date, description,
+                    image_path, reporter_name, reporter_contact, status, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', ?)
+            ''', (
+                request.form['type'].strip(),
+                request.form['title'].strip(),
+                request.form['category'].strip(),
+                request.form['location'].strip(),
+                request.form['date'].strip(),
+                request.form.get('description', '').strip(),
+                image_data_url,
+                request.form['reporter_name'].strip(),
+                request.form['reporter_contact'].strip(),
+                datetime.now().strftime('%Y-%m-%d %H:%M')
+            ))
+            conn.commit()
+            return jsonify({'message': 'Item posted successfully!'}), 201
+        except Exception as e:
+            return jsonify({'error': str(e)}), 400
 
     rows = conn.execute('SELECT * FROM items ORDER BY id DESC').fetchall()
     items_list = []
@@ -99,43 +185,65 @@ def items():
         items_list.append(item_dict)
     return jsonify(items_list)
 
+
 @app.route('/api/claim', methods=['POST'])
 def create_claim():
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    required = ['item_id', 'claimant_name', 'roll_number', 'contact', 'proof_description']
+    if not all(str(data.get(k, '')).strip() for k in required):
+        return jsonify({'error': 'All fields are required'}), 400
+
     conn = get_db()
+    item = conn.execute('SELECT status FROM items WHERE id = ?', (data['item_id'],)).fetchone()
+    if not item:
+        return jsonify({'error': 'Item not found'}), 404
+    if item['status'] == 'Claimed':
+        return jsonify({'error': 'This item has already been claimed'}), 400
+
     conn.execute('''
         INSERT INTO claims (item_id, claimant_name, roll_number, contact, proof_description, submitted_at)
         VALUES (?, ?, ?, ?, ?, ?)
     ''', (
         data['item_id'],
-        data['claimant_name'],
-        data['roll_number'],
-        data['contact'],
-        data['proof_description'],
+        data['claimant_name'].strip(),
+        data['roll_number'].strip(),
+        data['contact'].strip(),
+        data['proof_description'].strip(),
         datetime.now().strftime('%Y-%m-%d %H:%M')
     ))
     conn.execute("UPDATE items SET status = 'Pending' WHERE id = ?", (data['item_id'],))
     conn.commit()
     return jsonify({'message': 'Claim submitted for verification!'}), 201
 
+
 @app.route('/api/items/<int:item_id>/status', methods=['PATCH'])
 def update_status(item_id):
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    if data.get('password') != ADMIN_PASSWORD:
+        return jsonify({'error': 'Unauthorized'}), 401
+
     new_status = data.get('status')
     if new_status not in ['Open', 'Pending', 'Claimed']:
         return jsonify({'error': 'Invalid status'}), 400
+
     conn = get_db()
     conn.execute('UPDATE items SET status = ? WHERE id = ?', (new_status, item_id))
     conn.commit()
     return jsonify({'message': f'Status updated to {new_status}'})
 
+
 @app.route('/api/items/<int:item_id>', methods=['DELETE'])
 def delete_item(item_id):
+    data = request.get_json(silent=True) or {}
+    if data.get('password') != ADMIN_PASSWORD:
+        return jsonify({'error': 'Unauthorized'}), 401
+
     conn = get_db()
     conn.execute('DELETE FROM claims WHERE item_id = ?', (item_id,))
     conn.execute('DELETE FROM items WHERE id = ?', (item_id,))
     conn.commit()
     return jsonify({'message': 'Item removed'})
+
 
 if __name__ == '__main__':
     app.run(debug=True)
