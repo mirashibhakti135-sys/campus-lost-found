@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusFind | College Lost & Found Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <span class="logo-badge">CF</span>
+                <div>
+                    <h1>CampusFind</h1>
+                    <p>Campus Lost & Found Portal</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button id="toggleAdminBtn" class="btn btn-outline">Admin Mode: OFF</button>
+                <button id="openReportBtn" class="btn btn-primary">+ Report Item</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Bar -->
+        <section class="stats-grid" id="statsBar">
+            <div class="stat-card">
+                <span class="stat-label">Total Reports</span>
+                <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Lost Items</span>
+                <strong id="statLost" class="text-danger">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Found Items</span>
+                <strong id="statFound" class="text-success">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Resolved / Claimed</span>
+                <strong id="statClaimed" class="text-primary">0</strong>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search by item name, location (e.g., Library, Canteen)...">
+            <select id="categoryFilter">
+                <option value="All">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="ID Cards & Documents">ID Cards & Documents</option>
+                <option value="Books & Notes">Books & Notes</option>
+                <option value="Accessories & Keys">Accessories & Keys</option>
+                <option value="Bags & Wallets">Bags & Wallets</option>
+                <option value="Other">Other</option>
+            </select>
+            <div class="tab-group" id="typeTabs">
+                <button class="tab active" data-type="All">All</button>
+                <button class="tab" data-type="Lost">Lost</button>
+                <button class="tab" data-type="Found">Found</button>
+                <button class="tab" data-type="Claimed">Claimed</button>
+            </div>
+        </section>
+
+        <!-- Items Grid -->
+        <section id="itemsGrid" class="items-grid">
+            <!-- Cards injected dynamically by script.js -->
+        </section>
+    </main>
+
+    <!-- Modal 1: Report Lost / Found Item -->
+    <div id="reportModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Report Lost or Found Item</h2>
+                <button class="close-btn" data-close="reportModal">&times;</button>
+            </div>
+            <form id="reportForm" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Report Type *</label>
+                        <select name="type" required>
+                            <option value="Lost">I Lost an Item</option>
+                            <option value="Found">I Found an Item</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select name="category" required>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Cards & Documents">ID Cards & Documents</option>
+                            <option value="Books & Notes">Books & Notes</option>
+                            <option value="Accessories & Keys">Accessories & Keys</option>
+                            <option value="Bags & Wallets">Bags & Wallets</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Item Title *</label>
+                    <input type="text" name="title" placeholder="e.g., Black Boat Airdopes / College ID Card" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Campus Location *</label>
+                        <input type="text" name="location" placeholder="e.g., Central Library, Lab 3, Canteen" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" name="date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description & Identifying Details *</label>
+                    <textarea name="description" rows="3" placeholder="Color, brand, stickers, or specific marks..." required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Your Name *</label>
+                        <input type="text" name="reporter_name" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone / Email *</label>
+                        <input type="text" name="reporter_contact" placeholder="98765XXXXX or email" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Item Photo (Optional)</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="reportModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Claim Item Verification -->
+    <div id="claimModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Verify Ownership & Claim</h2>
+                <button class="close-btn" data-close="claimModal">&times;</button>
+            </div>
+            <p class="modal-subtitle" id="claimItemTitle"></p>
+            <form id="claimForm">
+                <input type="hidden" id="claimItemId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Your Full Name *</label>
+                        <input type="text" id="claimantName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Roll Number / Student ID *</label>
+                        <input type="text" id="claimantRoll" placeholder="e.g., AM2157" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Contact Phone / Email *</label>
+                    <input type="text" id="claimantContact" required>
+                </div>
+                <div class="form-group">
+                    <label>Proof of Ownership *</label>
+                    <textarea id="claimProof" rows="3" placeholder="Describe unique marks, lockscreen wallpaper, contents inside, or serial number..." required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="claimModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
