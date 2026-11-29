@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFind | College Lost & Found Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -47,12 +47,12 @@
             <div class="hero-text">
                 <span class="hero-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
-                    Verified Campus Recovery Network
+                    Anti-Fraud Blind Verification Enabled
                 </span>
                 <h2>Lost something on campus? Let’s get it back to you.</h2>
-                <p>Report misplaced electronics, ID cards, books, or accessories across classrooms, labs, and canteens—and verify ownership securely.</p>
+                <p>Report misplaced items safely. Identifying marks and photos of found items stay hidden from the public so only the true owner can verify and claim them.</p>
                 <div class="hero-cta">
                     <button type="button" id="heroReportBtn" onclick="openReportModal()" class="btn btn-white">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -222,8 +222,8 @@
                     <div class="form-group">
                         <label>Report Type *</label>
                         <select name="type" required>
-                            <option value="Lost">I Lost an Item</option>
                             <option value="Found">I Found an Item</option>
+                            <option value="Lost">I Lost an Item</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -240,8 +240,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Item Title *</label>
-                    <input type="text" name="title" placeholder="e.g., Black Boat Airdopes / College ID Card" required>
+                    <label>Item Title (Keep Generic) *</label>
+                    <input type="text" name="title" placeholder="e.g., Scientific Calculator / College ID Card / Earbuds" required>
                 </div>
 
                 <div class="form-row">
@@ -256,8 +256,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Description & Identifying Details *</label>
-                    <textarea name="description" rows="3" placeholder="Color, brand, stickers, or specific marks..." required></textarea>
+                    <label>Public Note (Visible to Everyone — Do NOT reveal secret marks) *</label>
+                    <textarea name="description" rows="2" placeholder="e.g., Found on 2nd floor table around 2 PM." required></textarea>
+                </div>
+
+                <div class="form-group" style="background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px dashed #94a3b8;">
+                    <label style="color: #1e3a8a;">🔒 Hidden Verification Proof (Admin Only — Never shown publicly) *</label>
+                    <textarea name="secret_proof" rows="2" placeholder="Secret marks, sticker, wallpaper, exact roll number, or contents inside to verify true owner..." required></textarea>
                 </div>
 
                 <div class="form-row">
@@ -272,7 +277,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Upload Item Photo (Optional)</label>
+                    <label>Upload Item Photo (Hidden from public on Found items)</label>
                     <input type="file" name="image" accept="image/*">
                 </div>
 
@@ -300,6 +305,9 @@
                 <button type="button" class="close-btn" onclick="closeModal('claimModal')">&times;</button>
             </div>
             <p class="modal-subtitle" id="claimItemTitle"></p>
+            <p style="font-size: 0.82rem; color: #475569; margin-bottom: 12px;">
+                Because identifying details are hidden from the public, describe specific marks, contents, or serial numbers below. The coordinator will compare your answer against the hidden report proof.
+            </p>
             <form id="claimForm" onsubmit="submitClaimForm(event)">
                 <input type="hidden" id="claimItemId">
                 <div class="form-row">
@@ -317,8 +325,8 @@
                     <input type="text" id="claimantContact" required>
                 </div>
                 <div class="form-group">
-                    <label>Proof of Ownership *</label>
-                    <textarea id="claimProof" rows="3" placeholder="Describe unique marks, lockscreen wallpaper, contents inside, or serial number..." required></textarea>
+                    <label>Your Proof of Ownership *</label>
+                    <textarea id="claimProof" rows="3" placeholder="Describe color, stickers, lockscreen wallpaper, engraved initials, or exact contents..." required></textarea>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal('claimModal')">Cancel</button>
@@ -344,7 +352,7 @@
                 <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
             </div>
             <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">
-                Enter the coordinator password to verify student claims and manage listings. (Demo password: <strong>admin123</strong>)
+                Enter the coordinator password to unlock hidden item proofs and verify student claims. (Demo password: <strong>admin123</strong>)
             </p>
             <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
                 <div class="form-group">
@@ -359,7 +367,7 @@
         </div>
     </div>
 
-    <!-- Inline Application Logic (Zero External File Dependencies) -->
+    <!-- Inline Application Logic -->
     <script>
         let allItems = [];
         let currentTypeFilter = 'All';
@@ -421,7 +429,11 @@
         async function fetchItems() {
             const grid = document.getElementById('itemsGrid');
             try {
-                const res = await fetch('/api/items?t=' + Date.now());
+                const headers = {};
+                if (isAdmin && adminPassword) {
+                    headers['X-Admin-Password'] = adminPassword;
+                }
+                const res = await fetch('/api/items?t=' + Date.now(), { headers: headers });
                 if (!res.ok) throw new Error('Server returned ' + res.status);
                 allItems = await res.json();
                 updateStats();
@@ -470,16 +482,31 @@
 
                 const svgIcon = CATEGORY_SVGS[item.category] || CATEGORY_SVGS['Other'];
 
-                const mediaHtml = item.image_path
-                    ? '<img src="' + item.image_path + '" alt="' + escapeHtml(item.title) + '" class="card-img">'
-                    : '<div class="card-illustration"><div class="card-illustration-icon">' + svgIcon + '</div><span>' + escapeHtml(item.category) + '</span></div>';
+                let mediaHtml = '';
+                if (item.image_path) {
+                    mediaHtml = '<img src="' + item.image_path + '" alt="' + escapeHtml(item.title) + '" class="card-img">';
+                } else if (item.type === 'Found' && !isAdmin) {
+                    mediaHtml = '<div class="card-illustration" style="background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);">' +
+                        '<div class="card-illustration-icon" style="color: #475569;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>' +
+                        '<span>' + escapeHtml(item.category) + ' &bull; Photo Shielded</span></div>';
+                } else {
+                    mediaHtml = '<div class="card-illustration"><div class="card-illustration-icon">' + svgIcon + '</div><span>' + escapeHtml(item.category) + '</span></div>';
+                }
+
+                const shieldNotice = !isAdmin
+                    ? '<div style="font-size: 0.78rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; padding: 7px 10px; border-radius: 8px; margin-bottom: 12px;">🔒 <strong>Blind Verification:</strong> Identifying marks are hidden from public view.</div>'
+                    : '';
 
                 const claimsHtml = item.claims && item.claims.length > 0
-                    ? item.claims.map(c => '<div class="claim-entry"><strong>' + escapeHtml(c.claimant_name) + '</strong> (' + escapeHtml(c.roll_number) + ') &bull; ' + escapeHtml(c.contact) + '<br><em>Proof:</em> ' + escapeHtml(c.proof_description) + '</div>').join('')
+                    ? item.claims.map(c => '<div class="claim-entry"><strong>' + escapeHtml(c.claimant_name) + '</strong> (' + escapeHtml(c.roll_number) + ') &bull; ' + escapeHtml(c.contact) + '<br><em>Claimant Proof:</em> ' + escapeHtml(c.proof_description) + '</div>').join('')
                     : '<p style="margin-top:4px; color:#64748b;">No claims submitted yet.</p>';
 
                 const adminControls = isAdmin
-                    ? '<div class="admin-box"><strong>Admin Verification Panel (' + (item.claims ? item.claims.length : 0) + ' Claims):</strong>' + claimsHtml +
+                    ? '<div class="admin-box">' +
+                      '<div style="background:#eff6ff; border:1px solid #bfdbfe; padding:8px; border-radius:6px; margin-bottom:8px; color:#1e3a8a;">' +
+                      '<strong>🔑 Original Secret Proof:</strong><br>' + escapeHtml(item.secret_proof || 'None provided') +
+                      '</div>' +
+                      '<strong>Student Claims (' + (item.claims ? item.claims.length : 0) + '):</strong>' + claimsHtml +
                       '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
                       '<button type="button" class="btn btn-success btn-sm" onclick="updateStatus(' + item.id + ', \'Claimed\')">Approve Claim</button>' +
                       '<button type="button" class="btn btn-outline btn-sm" onclick="updateStatus(' + item.id + ', \'Open\')">Reopen</button>' +
@@ -504,6 +531,7 @@
                     '<div class="meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>' + escapeHtml(item.date) + ' &bull; By ' + escapeHtml(item.reporter_name) + '</span></div>' +
                     '</div>' +
                     '<p class="card-desc">' + escapeHtml(item.description) + '</p>' +
+                    shieldNotice +
                     '<div class="card-footer"><span class="contact-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>' + escapeHtml(item.reporter_contact) + '</span>' + actionBtn + '</div>' +
                     adminControls +
                     '</div></article>';
@@ -524,7 +552,7 @@
 
                 e.target.reset();
                 closeModal('reportModal');
-                showToast('Report published successfully!', false);
+                showToast('Report published! Secret proof is locked for Admin review.', false);
                 await fetchItems();
             } catch (err) {
                 showToast(err.message, true);
@@ -583,7 +611,7 @@
                 toggleBtn.classList.remove('btn-primary');
                 toggleBtn.classList.add('btn-outline');
                 showToast('Admin Mode Disabled', false);
-                renderItems();
+                fetchItems();
             }
         }
 
@@ -609,8 +637,8 @@
                 toggleBtn.classList.remove('btn-outline');
                 toggleBtn.classList.add('btn-primary');
                 closeModal('adminModal');
-                showToast('Admin Mode Enabled', false);
-                renderItems();
+                showToast('Admin Mode Enabled — Hidden Proofs Unlocked', false);
+                await fetchItems();
             } catch (err) {
                 showToast('Could not verify password.', true);
             }
