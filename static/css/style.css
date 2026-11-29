@@ -737,3 +737,111 @@ body {
     pointer-events: none;
     transform: translateY(10px);
 }
+/* Admin Dashboard Panel */
+.admin-dashboard {
+    background: var(--surface);
+    border: 2px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-md);
+}
+
+.admin-dashboard.hidden {
+    display: none;
+}
+
+.admin-dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+
+.admin-dash-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-dash-title h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.admin-dash-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.admin-dash-controls input,
+.admin-dash-controls select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+}
+
+.admin-dash-controls input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.records-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    text-align: left;
+}
+
+.records-table th {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.records-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.records-table tr:last-child td {
+    border-bottom: none;
+}
+
+.records-table tr:hover {
+    background: #f8fafc;
+}
+
+.secret-pill {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.table-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 115px;
+}
