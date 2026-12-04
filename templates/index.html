@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFind | College Lost & Found Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8">
 </head>
 <body>
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="container nav-content">
-            <div class="logo">
+            <a href="#" class="logo">
                 <div class="logo-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -21,7 +21,7 @@
                     <h1>CampusFind</h1>
                     <p>Official Campus Lost &amp; Found</p>
                 </div>
-            </div>
+            </a>
             <div class="nav-actions">
                 <button type="button" id="toggleAdminBtn" onclick="handleAdminToggle()" class="btn btn-outline">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -41,8 +41,10 @@
         </div>
     </header>
 
-    <!-- Hero Banner -->
+    <!-- Animated Hero Banner -->
     <section class="hero-section">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
         <div class="container hero-grid">
             <div class="hero-text">
                 <span class="hero-pill">
@@ -73,26 +75,42 @@
                 </div>
             </div>
 
-            <!-- Vector Illustration -->
+            <!-- Animated Vector Scene -->
             <div class="hero-visual" aria-hidden="true">
-                <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="20" y="20" width="320" height="200" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-                    <rect x="44" y="44" width="180" height="68" rx="14" fill="#FFFFFF"/>
-                    <rect x="58" y="58" width="40" height="40" rx="10" fill="#DBEAFE"/>
-                    <circle cx="78" cy="73" r="7" fill="#2563EB"/>
-                    <path d="M66 90C66 84.5 71.3 81 78 81C84.7 81 90 84.5 90 90" fill="#2563EB"/>
-                    <rect x="110" y="62" width="92" height="10" rx="5" fill="#0F172A"/>
-                    <rect x="110" y="80" width="64" height="8" rx="4" fill="#94A3B8"/>
-                    <circle cx="222" cy="48" r="14" fill="#059669"/>
-                    <path d="M216 48L220 52L228 44" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="116" y="128" width="200" height="68" rx="14" fill="#FFFFFF"/>
-                    <rect x="130" y="142" width="40" height="40" rx="10" fill="#FEF3C7"/>
-                    <rect x="142" y="150" width="16" height="24" rx="3" stroke="#D97706" stroke-width="2.2"/>
-                    <circle cx="150" cy="169" r="1.5" fill="#D97706"/>
-                    <rect x="182" y="146" width="110" height="10" rx="5" fill="#0F172A"/>
-                    <rect x="182" y="164" width="76" height="8" rx="4" fill="#94A3B8"/>
-                    <path d="M250 78C275 78 290 95 290 116" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="4 4"/>
-                    <path d="M78 124C78 150 92 162 108 162" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="4 4"/>
+                <svg viewBox="0 0 380 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="18" y="18" width="344" height="224" rx="24" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                    <!-- Animated Radar Beacon -->
+                    <circle class="svg-radar-ring" cx="295" cy="62" r="22" stroke="#38BDF8" stroke-width="2"/>
+                    <circle cx="295" cy="62" r="18" fill="rgba(56, 189, 248, 0.2)" stroke="#38BDF8" stroke-width="1.5"/>
+                    <path d="M295 53V62L301 66" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+                    <!-- Floating Card 1: Verified ID Card -->
+                    <g class="svg-float-card-1">
+                        <rect x="40" y="42" width="196" height="74" rx="15" fill="#FFFFFF"/>
+                        <rect x="55" y="57" width="44" height="44" rx="11" fill="#DBEAFE"/>
+                        <circle cx="77" cy="73" r="8" fill="#2563EB"/>
+                        <path d="M64 92C64 86 69.8 82 77 82C84.2 82 90 86 90 92" fill="#2563EB"/>
+                        <rect x="111" y="61" width="98" height="10" rx="5" fill="#0F172A"/>
+                        <rect x="111" y="79" width="68" height="8" rx="4" fill="#94A3B8"/>
+                        <circle cx="234" cy="46" r="15" fill="#059669"/>
+                        <path d="M228 46L232 50L240 42" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- Floating Card 2: Shielded Device -->
+                    <g class="svg-float-card-2">
+                        <rect x="118" y="140" width="218" height="76" rx="15" fill="#FFFFFF"/>
+                        <rect x="134" y="156" width="44" height="44" rx="11" fill="#FEF3C7"/>
+                        <rect x="147" y="164" width="18" height="28" rx="4" stroke="#D97706" stroke-width="2.2"/>
+                        <circle cx="156" cy="187" r="1.8" fill="#D97706"/>
+                        <rect x="190" y="160" width="118" height="10" rx="5" fill="#0F172A"/>
+                        <rect x="190" y="178" width="82" height="8" rx="4" fill="#94A3B8"/>
+                        <rect x="282" y="186" width="42" height="18" rx="9" fill="#DBEAFE"/>
+                        <text x="303" y="198" text-anchor="middle" fill="#1D4ED8" font-size="9" font-weight="700">SAFE</text>
+                    </g>
+
+                    <!-- Dashed Connection Lines -->
+                    <path d="M256 82C282 82 296 102 296 126" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="4 4"/>
+                    <path d="M77 126C77 156 92 174 110 174" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="4 4"/>
                 </svg>
             </div>
         </div>
@@ -231,24 +249,27 @@
             </div>
         </section>
 
-        <!-- Public Search & Filter Controls -->
+        <!-- Interactive Category Quick-Chips -->
+        <section class="category-chips" id="categoryChips">
+            <button type="button" class="cat-chip active" onclick="selectCategoryChip('All', this)">✨ All Categories</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('Electronics', this)">📱 Electronics</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('ID Cards & Documents', this)">🪪 ID Cards &amp; Docs</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('Books & Notes', this)">📚 Books &amp; Notes</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('Accessories & Keys', this)">🔑 Keys &amp; Accessories</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('Bags & Wallets', this)">🎒 Bags &amp; Wallets</button>
+            <button type="button" class="cat-chip" onclick="selectCategoryChip('Other', this)">📦 Other</button>
+        </section>
+
+        <!-- Public Search & Status Filter Bar -->
         <section class="filter-bar">
             <div class="search-wrapper">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="searchInput" oninput="renderItems()" placeholder="Search by item name, location (e.g., Library, Canteen)...">
+                <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Search by item name, location (e.g., Library, Canteen)...">
+                <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" title="Clear search">&times;</button>
             </div>
-            <select id="categoryFilter" onchange="renderItems()">
-                <option value="All" selected>All Categories</option>
-                <option value="Electronics">Electronics</option>
-                <option value="ID Cards & Documents">ID Cards &amp; Documents</option>
-                <option value="Books & Notes">Books &amp; Notes</option>
-                <option value="Accessories & Keys">Accessories &amp; Keys</option>
-                <option value="Bags & Wallets">Bags &amp; Wallets</option>
-                <option value="Other">Other</option>
-            </select>
             <div class="tab-group" id="typeTabs">
                 <button type="button" class="tab active" onclick="setTypeFilter('All', this)">All</button>
                 <button type="button" class="tab" onclick="setTypeFilter('Lost', this)">Lost</button>
@@ -265,6 +286,13 @@
             </div>
         </section>
     </main>
+
+    <!-- Scroll to Top Floating Button -->
+    <button type="button" id="scrollTopBtn" class="scroll-top-btn hidden" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
 
     <!-- Footer -->
     <footer class="footer">
@@ -354,7 +382,13 @@
 
                 <div class="form-group">
                     <label>Upload Item Photo (Hidden from public on Found items)</label>
-                    <input type="file" name="image" accept="image/*">
+                    <div class="upload-zone">
+                        <input type="file" name="image" id="reportImageInput" accept="image/*" onchange="previewUploadImage(this)">
+                        <div class="upload-preview-wrap" id="uploadPreviewWrap">
+                            <img id="uploadPreviewImg" src="" alt="Preview">
+                            <span style="font-size:0.8rem; color:#059669; font-weight:600;">✓ Photo ready to upload</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="modal-footer">
@@ -428,12 +462,12 @@
                 <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
             </div>
             <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">
-                Enter the coordinator password to open the Admin Records Dashboard. (Demo password: <strong>admin123</strong>)
+                Enter the authorized coordinator password to access the Admin Records Dashboard.
             </p>
             <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
                 <div class="form-group">
                     <label>Admin Password *</label>
-                    <input type="password" id="adminPasswordInput" placeholder="Enter password" required>
+                    <input type="password" id="adminPasswordInput" placeholder="Enter coordinator password" required>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Cancel</button>
@@ -534,16 +568,72 @@
     <script>
         let allItems = [];
         let currentTypeFilter = 'All';
+        let currentCategoryFilter = 'All';
         let isAdmin = false;
         let adminPassword = '';
 
-        const CATEGORY_SVGS = {
-            'Electronics': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>',
-            'ID Cards & Documents': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>',
-            'Books & Notes': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
-            'Accessories & Keys': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>',
-            'Bags & Wallets': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
-            'Other': '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+        // Rich Multi-Color Vector Scenes for Each Category
+        const CATEGORY_ARTWORK = {
+            'Electronics': {
+                cls: 'scene-electronics',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<rect x="18" y="22" width="44" height="58" rx="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>' +
+                     '<rect x="24" y="30" width="32" height="38" rx="4" fill="#DBEAFE"/>' +
+                     '<circle cx="40" cy="73" r="2.5" fill="#2563EB"/>' +
+                     '<rect x="52" y="38" width="28" height="34" rx="8" fill="#1E3A8A"/>' +
+                     '<circle cx="66" cy="52" r="6" fill="#38BDF8"/>' +
+                     '<rect x="59" y="62" width="14" height="3" rx="1.5" fill="#93C5FD"/>' +
+                     '</svg>'
+            },
+            'ID Cards & Documents': {
+                cls: 'scene-id',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<path d="M44 14L48 26L52 14" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>' +
+                     '<rect x="20" y="26" width="56" height="46" rx="9" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>' +
+                     '<rect x="28" y="36" width="18" height="22" rx="4" fill="#BAE6FD"/>' +
+                     '<circle cx="37" cy="44" r="4" fill="#0284C7"/>' +
+                     '<path d="M31 54C31 51 33.7 49 37 49C40.3 49 43 51 43 54" fill="#0284C7"/>' +
+                     '<rect x="52" y="38" width="16" height="4" rx="2" fill="#0F172A"/>' +
+                     '<rect x="52" y="46" width="12" height="4" rx="2" fill="#94A3B8"/>' +
+                     '<rect x="52" y="54" width="15" height="4" rx="2" fill="#38BDF8"/>' +
+                     '</svg>'
+            },
+            'Books & Notes': {
+                cls: 'scene-books',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<rect x="22" y="24" width="46" height="52" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>' +
+                     '<rect x="22" y="24" width="10" height="52" rx="3" fill="#F59E0B"/>' +
+                     '<rect x="38" y="34" width="22" height="5" rx="2.5" fill="#1E293B"/>' +
+                     '<rect x="38" y="44" width="18" height="4" rx="2" fill="#94A3B8"/>' +
+                     '<path d="M62 66L74 54L79 59L67 71L60 73L62 66Z" fill="#EA580C"/>' +
+                     '</svg>'
+            },
+            'Accessories & Keys': {
+                cls: 'scene-keys',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<circle cx="36" cy="44" r="14" fill="#FFFFFF" stroke="#DB2777" stroke-width="2.8"/>' +
+                     '<circle cx="36" cy="44" r="5" fill="#FBCFE8"/>' +
+                     '<path d="M48 44H74V54H68V49H62V54H56V44" stroke="#DB2777" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                     '<circle cx="28" cy="64" r="8" fill="#F472B6" fill-opacity="0.35"/>' +
+                     '</svg>'
+            },
+            'Bags & Wallets': {
+                cls: 'scene-bags',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<path d="M38 30V24C38 20.7 40.7 18 44 18H52C55.3 18 58 20.7 58 24V30" stroke="#059669" stroke-width="2.8"/>' +
+                     '<rect x="24" y="30" width="48" height="44" rx="11" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>' +
+                     '<rect x="32" y="46" width="32" height="18" rx="5" fill="#D1FAE5"/>' +
+                     '<circle cx="48" cy="55" r="3" fill="#059669"/>' +
+                     '</svg>'
+            },
+            'Other': {
+                cls: 'scene-other',
+                svg: '<svg width="92" height="92" viewBox="0 0 96 96" fill="none">' +
+                     '<path d="M48 20L74 34V62L48 76L22 62V34L48 20Z" fill="#FFFFFF" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>' +
+                     '<path d="M22 34L48 48L74 34" stroke="#475569" stroke-width="2.2"/>' +
+                     '<line x1="48" y1="48" x2="48" y2="76" stroke="#475569" stroke-width="2.2"/>' +
+                     '</svg>'
+            }
         };
 
         function escapeHtml(str) {
@@ -559,7 +649,7 @@
         function showToast(message, isError) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
-            toast.style.background = isError ? '#dc2626' : '#0f172a';
+            toast.style.background = isError ? '#e11d48' : '#0f172a';
             toast.classList.remove('hidden');
             setTimeout(() => toast.classList.add('hidden'), 3200);
         }
@@ -573,7 +663,23 @@
             if (dateInput && !dateInput.value) {
                 dateInput.value = new Date().toISOString().split('T')[0];
             }
+            document.getElementById('uploadPreviewWrap').classList.remove('visible');
             document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function previewUploadImage(input) {
+            const wrap = document.getElementById('uploadPreviewWrap');
+            const img = document.getElementById('uploadPreviewImg');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    wrap.classList.add('visible');
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                wrap.classList.remove('visible');
+            }
         }
 
         function openClaimModal(id, title) {
@@ -601,11 +707,56 @@
             document.getElementById('editModal').classList.remove('hidden');
         }
 
+        function selectCategoryChip(category, btnEl) {
+            currentCategoryFilter = category;
+            document.querySelectorAll('#categoryChips .cat-chip').forEach(c => c.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderItems();
+        }
+
         function setTypeFilter(type, btnEl) {
             currentTypeFilter = type;
             document.querySelectorAll('#typeTabs .tab').forEach(t => t.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
             renderItems();
+        }
+
+        function handleSearchInput() {
+            const val = document.getElementById('searchInput').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (val.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderItems();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderItems();
+        }
+
+        // Animated Count-Up for Dashboard Numbers
+        function animateNumber(elId, target) {
+            const el = document.getElementById(elId);
+            const start = parseInt(el.textContent, 10) || 0;
+            if (start === target) return;
+            const duration = 450;
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(start + (target - start) * eased);
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function updateStats() {
+            animateNumber('statTotal', allItems.length);
+            animateNumber('statLost', allItems.filter(i => i.type === 'Lost').length);
+            animateNumber('statFound', allItems.filter(i => i.type === 'Found').length);
+            animateNumber('statClaimed', allItems.filter(i => i.status === 'Claimed').length);
         }
 
         async function fetchItems() {
@@ -624,13 +775,6 @@
             } catch (err) {
                 grid.innerHTML = '<div class="empty-state"><h3>Unable to load items</h3><p>' + escapeHtml(err.message) + '</p></div>';
             }
-        }
-
-        function updateStats() {
-            document.getElementById('statTotal').textContent = allItems.length;
-            document.getElementById('statLost').textContent = allItems.filter(i => i.type === 'Lost').length;
-            document.getElementById('statFound').textContent = allItems.filter(i => i.type === 'Found').length;
-            document.getElementById('statClaimed').textContent = allItems.filter(i => i.status === 'Claimed').length;
         }
 
         function renderAdminTable() {
@@ -690,7 +834,6 @@
         function renderItems() {
             const grid = document.getElementById('itemsGrid');
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
-            const category = document.getElementById('categoryFilter').value;
 
             const filtered = allItems.filter(item => {
                 const matchesSearch =
@@ -698,7 +841,7 @@
                     item.location.toLowerCase().includes(query) ||
                     (item.description || '').toLowerCase().includes(query) ||
                     item.reporter_name.toLowerCase().includes(query);
-                const matchesCategory = category === 'All' || item.category === category;
+                const matchesCategory = currentCategoryFilter === 'All' || item.category === currentCategoryFilter;
                 const matchesType =
                     currentTypeFilter === 'All' ||
                     (currentTypeFilter === 'Claimed' ? item.status === 'Claimed' : item.type === currentTypeFilter);
@@ -707,27 +850,34 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = '<div class="empty-state"><h3>No matching items found</h3><p>Try clearing your search filters or click "Report Item" above to add a listing.</p></div>';
+                grid.innerHTML = '<div class="empty-state"><h3>No matching items found</h3><p>Try selecting "All Categories" or click "Report Item" above to add a listing.</p></div>';
                 return;
             }
 
-            grid.innerHTML = filtered.map(item => {
+            grid.innerHTML = filtered.map((item, idx) => {
                 const typeBadge = item.type === 'Lost' ? 'badge-lost' : 'badge-found';
                 const statusBadge =
                     item.status === 'Open' ? 'badge-open' :
                     item.status === 'Pending' ? 'badge-pending' : 'badge-claimed';
+                const pulseHtml = item.status !== 'Claimed' ? '<span class="pulse-dot"></span>' : '';
 
-                const svgIcon = CATEGORY_SVGS[item.category] || CATEGORY_SVGS['Other'];
+                const art = CATEGORY_ARTWORK[item.category] || CATEGORY_ARTWORK['Other'];
 
                 let mediaHtml = '';
                 if (item.image_path) {
                     mediaHtml = '<img src="' + item.image_path + '" alt="' + escapeHtml(item.title) + '" class="card-img">';
                 } else if (item.type === 'Found' && !isAdmin) {
-                    mediaHtml = '<div class="card-illustration" style="background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);">' +
-                        '<div class="card-illustration-icon" style="color: #475569;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>' +
-                        '<span>' + escapeHtml(item.category) + ' &bull; Photo Shielded</span></div>';
+                    mediaHtml = '<div class="card-scene scene-shielded">' +
+                        '<svg width="76" height="76" viewBox="0 0 80 80" fill="none">' +
+                        '<circle cx="40" cy="40" r="30" fill="rgba(56, 189, 248, 0.14)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.5"/>' +
+                        '<rect x="27" y="37" width="26" height="20" rx="5" fill="#38BDF8"/>' +
+                        '<path d="M33 37V31C33 27.1 36.1 24 40 24C43.9 24 47 27.1 47 31V37" stroke="#BAE6FD" stroke-width="2.6" stroke-linecap="round"/>' +
+                        '<circle cx="40" cy="46" r="2.5" fill="#0F172A"/>' +
+                        '</svg>' +
+                        '<span class="scene-caption">🔒 Photo &amp; Marks Shielded</span></div>';
                 } else {
-                    mediaHtml = '<div class="card-illustration"><div class="card-illustration-icon">' + svgIcon + '</div><span>' + escapeHtml(item.category) + '</span></div>';
+                    mediaHtml = '<div class="card-scene ' + art.cls + '">' + art.svg +
+                        '<span class="scene-caption">' + escapeHtml(item.category) + '</span></div>';
                 }
 
                 const shieldNotice = !isAdmin
@@ -739,9 +889,11 @@
                     ? '<button type="button" class="btn btn-primary btn-sm" onclick="openClaimModal(' + item.id + ', \'' + safeTitle + '\')">Claim Item</button>'
                     : '<span style="font-size:0.82rem; font-weight:700; color:#059669;">✓ Resolved</span>';
 
-                return '<article class="card">' +
+                const delay = Math.min(idx * 0.05, 0.4);
+
+                return '<article class="card" style="animation-delay:' + delay + 's">' +
                     '<div class="card-media">' + mediaHtml +
-                    '<div class="card-badges-overlay"><span class="badge ' + typeBadge + '">' + escapeHtml(item.type) + '</span><span class="badge ' + statusBadge + '">' + escapeHtml(item.status) + '</span></div>' +
+                    '<div class="card-badges-overlay"><span class="badge ' + typeBadge + '">' + escapeHtml(item.type) + '</span><span class="badge ' + statusBadge + '">' + pulseHtml + escapeHtml(item.status) + '</span></div>' +
                     '</div>' +
                     '<div class="card-body">' +
                     '<span class="card-category-tag">' + escapeHtml(item.category) + '</span>' +
@@ -770,6 +922,7 @@
                 if (!res.ok) throw new Error(result.error || 'Failed to submit report');
 
                 e.target.reset();
+                document.getElementById('uploadPreviewWrap').classList.remove('visible');
                 closeModal('reportModal');
                 showToast('Report published! Secret proof is locked for Admin review.', false);
                 await fetchItems();
@@ -931,6 +1084,13 @@
                 showToast(err.message, true);
             }
         }
+
+        // Show Scroll-to-Top button after scrolling down
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scrollTopBtn');
+            if (window.scrollY > 320) btn.classList.remove('hidden');
+            else btn.classList.add('hidden');
+        });
 
         fetchItems();
     </script>
